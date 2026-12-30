@@ -27,7 +27,11 @@ h1{font-size:25px;line-height:1.35;text-wrap:balance}
 .panel p{margin-bottom:4px;color:#dbe6d8}
 
 [data-screen=scan] #scan{display:block;position:fixed;inset:0;overflow:hidden;background:#000}
-#camera{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#camera{position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+#view{position:absolute;left:0;top:0;width:100%;height:100%}
+#overlay{display:none;position:absolute;left:0;top:0;width:270px;height:480px;border-radius:12px;transform-origin:0 0;will-change:transform;pointer-events:none}
+.found #overlay{display:block}
+.loading #frame{visibility:hidden}
 #frame{position:absolute;left:50%;top:46%;height:min(56vh,92vw);aspect-ratio:768/1004;transform:translate(-50%,-50%)}
 #frame i{position:absolute;width:38px;height:38px;border:solid #fff;border-width:5px 0 0 5px;border-radius:14px 0 0 0;filter:drop-shadow(0 1px 3px #0009)}
 #frame i:nth-child(1){left:0;top:0}
@@ -77,8 +81,8 @@ body[data-screen=about]{background:#fff;color:#1a1a1a}
 #about li+li{margin-top:6px}
 #about a{color:#1c6b48;font-weight:700;text-underline-offset:4px}
 
-#clip{position:fixed;left:0;top:0;z-index:2;background:#000;object-fit:cover;will-change:transform}
-.found[data-screen=scan] #clip{display:block;width:270px;height:480px;border-radius:12px;transform-origin:0 0;pointer-events:none}
+#clip{position:fixed;left:0;top:0;z-index:2;background:#000;object-fit:cover}
+[data-screen=scan] #clip{display:block;width:2px;height:2px;opacity:.01;pointer-events:none}
 [data-screen=play] #clip{display:block;width:100%;height:100%;object-fit:contain}
 [data-screen=play]{background:#000}
 

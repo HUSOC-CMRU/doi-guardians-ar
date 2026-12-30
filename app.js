@@ -12,6 +12,9 @@ const CARDS = [
 const MAIN = 5, CLIP_W = 270, CLIP_H = 480;
 const $ = id => document.getElementById(id);
 const body = document.body, camera = $('camera'), clip = $('clip');
+const view = $('view'), viewCtx = view.getContext('2d'), overlay = $('overlay'), overlayCtx = overlay.getContext('2d');
+// ภาพย่อที่ใช้จดจำการ์ด เล็กกว่าภาพกล้องเพื่อให้มือถือทำงานทัน
+const proc = document.createElement('canvas'), procCtx = proc.getContext('2d'), PROC_LONG = 800;
 const file = i => `media/${String(i + 1).padStart(2, '0')}`;
 
 let controller = null, shown = -1, playing = -1, returnTo = 'home', session = 0, wake = null;
@@ -25,7 +28,7 @@ function setSound(on) {
   $('sound').setAttribute('aria-pressed', on);
 }
 async function play(i) {
-  if (playing !== i) { playing = i; clip.src = file(i) + '.mp4'; }
+  if (playing !== i) { playing = i; overlayCtx.clearRect(0, 0, overlay.width, overlay.height); clip.src = file(i) + '.mp4'; }
   $('name').textContent = CARDS[i][0];
   $('role').textContent = CARDS[i][1];
   try { await clip.play(); }
@@ -49,7 +52,7 @@ function quadTransform(w, h, [a, b, c, d]) {
   return `matrix3d(${m.map(n => n.toFixed(8)).join()})`;
 }
 function place(world, [mw, mh]) {
-  const P = controller.getProjectionMatrix(), vw = camera.videoWidth, vh = camera.videoHeight;
+  const P = controller.getProjectionMatrix(), vw = proc.width, vh = proc.height;
   const W = innerWidth, H = innerHeight, s = Math.max(W / vw, H / vh);
   // เผื่อคลิปกว้างกว่าการ์ดเล็กน้อย ให้คลุมขอบการ์ดพอดี
   const x0 = -mw * .025, x1 = mw * 1.025, ch = (x1 - x0) * CLIP_H / CLIP_W, y0 = (mh - ch) / 2;
@@ -58,7 +61,7 @@ function place(world, [mw, mh]) {
     const q = [0, 1, 3].map(r => P[r] * v[0] + P[r + 4] * v[1] + P[r + 8] * v[2] + P[r + 12] * v[3]);
     return [W / 2 + q[0] / q[2] * vw / 2 * s, H / 2 - q[1] / q[2] * vh / 2 * s];
   };
-  clip.style.transform = quadTransform(CLIP_W, CLIP_H,
+  overlay.style.transform = quadTransform(CLIP_W, CLIP_H,
     [point(x0, y0 + ch), point(x1, y0 + ch), point(x1, y0), point(x0, y0)]);
 }
 function lost() {
@@ -67,21 +70,55 @@ function lost() {
   if (body.dataset.screen === 'scan') clip.pause();
 }
 
+/* ---------- วาดภาพกล้องและคลิปลง canvas ---------- */
+// ไม่แสดง <video> โดยตรง เพราะ Safari บน iPhone วางภาพผิดตำแหน่งขณะเครื่องประมวลผลหนัก
+let drawing = 0;
+const cameraAspect = () => camera.videoWidth / camera.videoHeight;
+function sizeProc() {
+  const k = PROC_LONG / Math.max(camera.videoWidth, camera.videoHeight);
+  proc.width = Math.round(camera.videoWidth * k);
+  proc.height = Math.round(camera.videoHeight * k);
+  procCtx.drawImage(camera, 0, 0, proc.width, proc.height);
+}
+function draw() {
+  if (body.dataset.screen !== 'scan') { drawing = 0; return; }
+  drawing = requestAnimationFrame(draw);
+  if (camera.readyState < 2 || !camera.videoWidth) return;
+  const d = Math.min(devicePixelRatio || 1, 2), W = Math.round(innerWidth * d), H = Math.round(innerHeight * d);
+  if (view.width !== W || view.height !== H) { view.width = W; view.height = H; }
+  const vw = camera.videoWidth, vh = camera.videoHeight, s = Math.max(W / vw, H / vh);
+  viewCtx.drawImage(camera, (W - vw * s) / 2, (H - vh * s) / 2, vw * s, vh * s);
+  if (tracking) {
+    // หมุนจอ หรือ iPhone เปลี่ยนแนวภาพหลังเปิดกล้อง ต้องเริ่มระบบจดจำใหม่
+    if (Math.abs(cameraAspect() - proc.width / proc.height) > .02) { restart(); return; }
+    procCtx.drawImage(camera, 0, 0, proc.width, proc.height);
+  }
+  if (shown >= 0 && clip.readyState >= 2) overlayCtx.drawImage(clip, 0, 0, overlay.width, overlay.height);
+}
+const startDrawing = () => { if (!drawing) drawing = requestAnimationFrame(draw); };
+
 /* ---------- กล้องและการจดจำการ์ด ---------- */
 const libReady = () => import('./lib/mindar-image.prod.js');
-let targets = null;
+let targets = null, tracking = false;
 const loadTargets = () => targets ||= fetch('targets.mind').then(r => {
   if (!r.ok) throw new Error('targets ' + r.status);
   return r.arrayBuffer();
 }).catch(e => { targets = null; throw e; });
+const nextPaint = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 
 async function track(id) {
-  camera.width = camera.videoWidth; camera.height = camera.videoHeight;
+  $('hint').textContent = 'กำลังโหลดข้อมูลการ์ด…';
+  body.classList.add('loading');
   const [{ Controller }, data] = await Promise.all([libReady(), loadTargets()]);
   if (id !== session) return;
+  $('hint').textContent = 'เกือบพร้อมแล้ว ภาพอาจหยุดนิ่งสักครู่';
+  await nextPaint();
+  if (id !== session) return;
+  sizeProc();
+  tracking = true;
   let sizes = [];
   const c = new Controller({
-    inputWidth: camera.videoWidth, inputHeight: camera.videoHeight,
+    inputWidth: proc.width, inputHeight: proc.height,
     maxTrack: 1, warmupTolerance: 2, missTolerance: 8,
     onUpdate(e) {
       if (e.type !== 'updateMatrix' || c !== controller || body.dataset.screen !== 'scan') return;
@@ -96,15 +133,24 @@ async function track(id) {
   });
   sizes = c.addImageTargetsFromBuffer(data.slice(0)).dimensions;
   controller = c;
-  await new Promise(r => setTimeout(r, 30));
-  c.dummyRun(camera);
+  await nextPaint();
   if (id !== session) return;
-  c.processVideo(camera);
+  c.dummyRun(proc);
+  c.processVideo(proc);
+  body.classList.remove('loading');
   $('hint').textContent = 'วางการ์ดให้อยู่ในกรอบ';
 }
 function stopTracking() {
+  tracking = false;
+  body.classList.remove('loading');
   if (controller) { controller.dispose(); controller = null; }
   lost();
+}
+function restart() {
+  const id = ++session;
+  stopTracking();
+  startDrawing();
+  track(id).catch(e => { if (id !== session) return; console.error(e); stopCamera(); problem(); });
 }
 function stopCamera() {
   session++;
@@ -117,6 +163,7 @@ async function startCamera() {
   stopCamera();
   const id = session;
   $('hint').textContent = 'กำลังเปิดกล้อง…';
+  viewCtx.clearRect(0, 0, view.width, view.height);
   screen('scan');
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('', 'NoCameraAPI');
@@ -129,8 +176,9 @@ async function startCamera() {
     await new Promise(r => camera.readyState >= 2 ? r() : camera.addEventListener('loadeddata', r, { once: true }));
     await camera.play();
     if (id !== session) return;
-    $('hint').textContent = 'กำลังเตรียมการ์ด 22 ใบ…';
+    startDrawing();
     await track(id);
+    if (id !== session) return;
     wake = await navigator.wakeLock?.request('screen').catch(() => null);
   } catch (e) {
     if (id !== session) return;
@@ -173,7 +221,6 @@ document.querySelectorAll('.film button').forEach(b => b.onclick = () => {
 $('sound').onclick = () => setSound(clip.muted);
 function openPlayer(i, from) {
   returnTo = from;
-  clip.style.transform = '';
   screen('play');
   play(i);
 }
@@ -184,6 +231,7 @@ $('back').onclick = () => {
     clip.pause();
     lost();
     screen(returnTo);
+    if (returnTo === 'scan') startDrawing();
   } else { stopCamera(); clip.pause(); pauseFilms(); screen('home'); scrollTo(0, 0); }
 };
 
@@ -195,13 +243,6 @@ CARDS.forEach(([name], i) => {
   $(i < MAIN ? 'gridMain' : 'gridHelp').append(b);
 });
 
-// หมุนจอแล้วขนาดภาพกล้องเปลี่ยน ต้องเริ่มระบบจดจำใหม่
-camera.addEventListener('resize', () => {
-  if (!controller || !camera.videoWidth || camera.width === camera.videoWidth && camera.height === camera.videoHeight) return;
-  const id = ++session;
-  stopTracking();
-  track(id).catch(e => { console.error(e); stopCamera(); problem(); });
-});
 // พักแอปแล้วกลับมา กล้องบนมือถือมักหยุด จึงเปิดใหม่
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) clip.pause();

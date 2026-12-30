@@ -7,7 +7,7 @@
 <meta name="description" content="ส่องการ์ดบอร์ดเกม The Doi Guardians ให้ตัวละครเคลื่อนไหวผ่านกล้องมือถือ">
 <meta name="theme-color" content="#0c3326">
 <link rel="icon" href="media/04s.jpg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body data-screen="home">
 <main id="home">
@@ -26,7 +26,9 @@
 </main>
 
 <section id="scan" aria-label="ส่องการ์ด">
-  <video id="camera" playsinline muted autoplay></video>
+  <video id="camera" playsinline muted autoplay aria-hidden="true"></video>
+  <canvas id="view"></canvas>
+  <canvas id="overlay" width="540" height="960"></canvas>
   <div id="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <p id="hint" role="status">กำลังเปิดกล้อง…</p>
 </section>
@@ -128,6 +130,6 @@
   <button id="pList" class="secondary" type="button">ดูตัวละครโดยไม่ใช้กล้อง</button>
 </section>
 <noscript>กรุณาเปิดใช้ JavaScript เพื่อส่องการ์ด</noscript>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>
