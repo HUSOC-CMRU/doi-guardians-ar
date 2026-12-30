@@ -13,4 +13,4 @@
 
 ## ไลบรารี
 
-[MindAR](https://github.com/hiukim/mind-ar-js) 1.2.5 (MIT) และฟอนต์ Kanit (OFL)
+[MindAR](https://github.com/hiukim/mind-ar-js) 1.2.5 (MIT) ฟอนต์ Kanit และ Noto Sans Thai (OFL)

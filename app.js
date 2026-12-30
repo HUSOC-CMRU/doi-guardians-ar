@@ -159,6 +159,7 @@ $('start').onclick = $('retry').onclick = () => {
 };
 $('openList').onclick = $('pList').onclick = () => { screen('list'); scrollTo(0, 0); };
 $('openManual').onclick = () => { screen('manual'); scrollTo(0, 0); };
+$('openAbout').onclick = () => { screen('about'); scrollTo(0, 0); };
 $('openVideos').onclick = () => { screen('videos'); scrollTo(0, 0); };
 const films = [...document.querySelectorAll('#videos video')];
 const pauseFilms = except => films.forEach(v => { if (v !== except) v.pause(); });
