@@ -1,0 +1,204 @@
+// The Doi Guardians AR — ลำดับใน CARDS ต้องตรงกับลำดับภาพใน targets.mind
+const CARDS = [
+  ['น้ำใส', 'พลังงานสะอาด'], ['ภูผา', 'ปลูกป่า'], ['เฟิร์น', 'ทำความสะอาดอากาศ'],
+  ['แชมป์', 'ดับไฟป่า'], ['ใบบัว', 'เกษตรยั่งยืน'],
+  ['Atom', 'ฟื้นฟูธรรมชาติ'], ['Circle man', 'ดับไฟป่า'], ['Clean Girl', 'ปลูกต้นไม้และจัดการขยะ'],
+  ['Cyber Sphere', 'ดับเพลิงจุดลาม'], ['Eco man', 'สร้างแนวป้องกันไฟ'], ['Forest Hero', 'ปกป้องป่าและผู้คน'],
+  ['Power Jungle', 'ปลูกป่าในวงกว้าง'], ['Power Protect Girl', 'ปลูกต้นไม้และฟื้นฟูอากาศ'],
+  ['Power Water Girl', 'สร้างพลังน้ำ'], ['Rose', 'ปลูกต้นไม้'], ['ต้นหอม', 'ใส่แมสก์กันควัน'],
+  ['น้องตานี', 'สร้างแนวกันไฟ'], ['น้องตาหวาน', 'ปลูกต้นไม้และทำเขื่อนกันไฟ'], ['มีนา', 'ปลูกต้นไม้'],
+  ['ฮาบิ', 'ฟื้นฟูป่า'], ['แฟรงค์', 'ดับเพลิง'], ['แรงโก้', 'ปล่อยพลังน้ำ'],
+];
+const MAIN = 5, CLIP_W = 270, CLIP_H = 480;
+const $ = id => document.getElementById(id);
+const body = document.body, camera = $('camera'), clip = $('clip');
+const file = i => `media/${String(i + 1).padStart(2, '0')}`;
+
+let controller = null, shown = -1, playing = -1, returnTo = 'home', session = 0, wake = null;
+
+const screen = name => { body.dataset.screen = name; };
+
+/* ---------- คลิป ---------- */
+function setSound(on) {
+  clip.muted = !on;
+  $('sound').textContent = on ? 'เสียง: เปิด' : 'เสียง: ปิด';
+  $('sound').setAttribute('aria-pressed', on);
+}
+async function play(i) {
+  if (playing !== i) { playing = i; clip.src = file(i) + '.mp4'; }
+  $('name').textContent = CARDS[i][0];
+  $('role').textContent = CARDS[i][1];
+  try { await clip.play(); }
+  catch (e) {
+    // เบราว์เซอร์ไม่ให้เล่นพร้อมเสียง จึงเล่นแบบปิดเสียงแทน
+    if (e.name === 'NotAllowedError') { setSound(false); clip.play().catch(() => {}); }
+  }
+}
+
+/* ---------- วางคลิปทับการ์ด ---------- */
+// แปลงสี่เหลี่ยม w×h ให้ลงบนจุดมุมทั้งสี่ (บนซ้าย บนขวา ล่างขวา ล่างซ้าย)
+function quadTransform(w, h, [a, b, c, d]) {
+  const dx1 = b[0] - c[0], dx2 = d[0] - c[0], dx3 = a[0] - b[0] + c[0] - d[0];
+  const dy1 = b[1] - c[1], dy2 = d[1] - c[1], dy3 = a[1] - b[1] + c[1] - d[1];
+  const k = dx1 * dy2 - dx2 * dy1;
+  const g = (dx3 * dy2 - dx2 * dy3) / k, i = (dx1 * dy3 - dx3 * dy1) / k;
+  const m = [
+    (b[0] - a[0] + g * b[0]) / w, (b[1] - a[1] + g * b[1]) / w, 0, g / w,
+    (d[0] - a[0] + i * d[0]) / h, (d[1] - a[1] + i * d[1]) / h, 0, i / h,
+    0, 0, 1, 0, a[0], a[1], 0, 1];
+  return `matrix3d(${m.map(n => n.toFixed(8)).join()})`;
+}
+function place(world, [mw, mh]) {
+  const P = controller.getProjectionMatrix(), vw = camera.videoWidth, vh = camera.videoHeight;
+  const W = innerWidth, H = innerHeight, s = Math.max(W / vw, H / vh);
+  // เผื่อคลิปกว้างกว่าการ์ดเล็กน้อย ให้คลุมขอบการ์ดพอดี
+  const x0 = -mw * .025, x1 = mw * 1.025, ch = (x1 - x0) * CLIP_H / CLIP_W, y0 = (mh - ch) / 2;
+  const point = (x, y) => {
+    const v = [0, 1, 2, 3].map(r => world[r] * x + world[r + 4] * y + world[r + 12]);
+    const q = [0, 1, 3].map(r => P[r] * v[0] + P[r + 4] * v[1] + P[r + 8] * v[2] + P[r + 12] * v[3]);
+    return [W / 2 + q[0] / q[2] * vw / 2 * s, H / 2 - q[1] / q[2] * vh / 2 * s];
+  };
+  clip.style.transform = quadTransform(CLIP_W, CLIP_H,
+    [point(x0, y0 + ch), point(x1, y0 + ch), point(x1, y0), point(x0, y0)]);
+}
+function lost() {
+  shown = -1;
+  body.classList.remove('found');
+  if (body.dataset.screen === 'scan') clip.pause();
+}
+
+/* ---------- กล้องและการจดจำการ์ด ---------- */
+const libReady = () => import('./lib/mindar-image.prod.js');
+let targets = null;
+const loadTargets = () => targets ||= fetch('targets.mind').then(r => {
+  if (!r.ok) throw new Error('targets ' + r.status);
+  return r.arrayBuffer();
+}).catch(e => { targets = null; throw e; });
+
+async function track(id) {
+  camera.width = camera.videoWidth; camera.height = camera.videoHeight;
+  const [{ Controller }, data] = await Promise.all([libReady(), loadTargets()]);
+  if (id !== session) return;
+  let sizes = [];
+  const c = new Controller({
+    inputWidth: camera.videoWidth, inputHeight: camera.videoHeight,
+    maxTrack: 1, warmupTolerance: 2, missTolerance: 8,
+    onUpdate(e) {
+      if (e.type !== 'updateMatrix' || c !== controller || body.dataset.screen !== 'scan') return;
+      if (!e.worldMatrix) { if (e.targetIndex === shown) lost(); return; }
+      place(e.worldMatrix, sizes[e.targetIndex]);
+      if (shown !== e.targetIndex) {
+        shown = e.targetIndex;
+        body.classList.add('found');
+        play(shown);
+      }
+    },
+  });
+  sizes = c.addImageTargetsFromBuffer(data.slice(0)).dimensions;
+  controller = c;
+  await new Promise(r => setTimeout(r, 30));
+  c.dummyRun(camera);
+  if (id !== session) return;
+  c.processVideo(camera);
+  $('hint').textContent = 'วางการ์ดให้อยู่ในกรอบ';
+}
+function stopTracking() {
+  if (controller) { controller.dispose(); controller = null; }
+  lost();
+}
+function stopCamera() {
+  session++;
+  stopTracking();
+  camera.srcObject?.getTracks().forEach(t => t.stop());
+  camera.srcObject = null;
+  wake?.release?.().catch(() => {}); wake = null;
+}
+async function startCamera() {
+  stopCamera();
+  const id = session;
+  $('hint').textContent = 'กำลังเปิดกล้อง…';
+  screen('scan');
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('', 'NoCameraAPI');
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+    });
+    if (id !== session) { stream.getTracks().forEach(t => t.stop()); return; }
+    camera.srcObject = stream;
+    await new Promise(r => camera.readyState >= 2 ? r() : camera.addEventListener('loadeddata', r, { once: true }));
+    await camera.play();
+    if (id !== session) return;
+    $('hint').textContent = 'กำลังเตรียมการ์ด 22 ใบ…';
+    await track(id);
+    wake = await navigator.wakeLock?.request('screen').catch(() => null);
+  } catch (e) {
+    if (id !== session) return;
+    console.error(e);
+    stopCamera();
+    problem(e.name);
+  }
+}
+function problem(kind) {
+  const [title, text] = {
+    NotAllowedError: ['ยังไม่ได้อนุญาตให้ใช้กล้อง', 'กดอนุญาตกล้องให้เว็บนี้ในการตั้งค่าของเบราว์เซอร์ แล้วลองอีกครั้ง'],
+    NotFoundError: ['ไม่พบกล้อง', 'เปิดหน้านี้ด้วยมือถือหรืออุปกรณ์ที่มีกล้อง'],
+    NotReadableError: ['กล้องกำลังถูกใช้งาน', 'ปิดแอปอื่นที่ใช้กล้องอยู่ แล้วลองอีกครั้ง'],
+    NoCameraAPI: ['หน้านี้เปิดกล้องไม่ได้', 'เปิดลิงก์ด้วย Chrome หรือ Safari และตรวจว่าลิงก์ขึ้นต้นด้วย https://\nถ้าเปิดจาก Facebook หรือ LINE ให้กดเมนูแล้วเลือกเปิดในเบราว์เซอร์'],
+  }[kind] || ['เปิดระบบส่องการ์ดไม่สำเร็จ', 'ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง'];
+  $('pTitle').textContent = title; $('pText').textContent = text;
+  screen('problem');
+}
+
+/* ---------- ปุ่ม ---------- */
+$('start').onclick = $('retry').onclick = () => {
+  // ปลดล็อกการเล่นเสียงบนมือถือ ต้องทำขณะผู้ใช้แตะปุ่ม
+  clip.src = file(0) + '.mp4'; playing = 0;
+  clip.play().catch(() => {}); clip.pause();
+  startCamera();
+};
+$('openList').onclick = $('pList').onclick = () => { screen('list'); scrollTo(0, 0); };
+$('sound').onclick = () => setSound(clip.muted);
+function openPlayer(i, from) {
+  returnTo = from;
+  clip.style.transform = '';
+  screen('play');
+  play(i);
+}
+$('full').onclick = () => { if (shown >= 0) openPlayer(shown, 'scan'); };
+$('back').onclick = () => {
+  const now = body.dataset.screen;
+  if (now === 'play') {
+    clip.pause();
+    lost();
+    screen(returnTo);
+  } else { stopCamera(); clip.pause(); screen('home'); }
+};
+
+CARDS.forEach(([name], i) => {
+  const b = document.createElement('button'), img = new Image(), t = document.createElement('span');
+  b.type = 'button'; img.loading = 'lazy'; img.alt = ''; img.src = file(i) + 's.jpg'; t.textContent = name;
+  b.append(img, t);
+  b.onclick = () => openPlayer(i, 'list');
+  $(i < MAIN ? 'gridMain' : 'gridHelp').append(b);
+});
+
+// หมุนจอแล้วขนาดภาพกล้องเปลี่ยน ต้องเริ่มระบบจดจำใหม่
+camera.addEventListener('resize', () => {
+  if (!controller || !camera.videoWidth || camera.width === camera.videoWidth && camera.height === camera.videoHeight) return;
+  const id = ++session;
+  stopTracking();
+  track(id).catch(e => { console.error(e); stopCamera(); problem(); });
+});
+// พักแอปแล้วกลับมา กล้องบนมือถือมักหยุด จึงเปิดใหม่
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clip.pause();
+  else if (body.dataset.screen === 'scan') startCamera();
+  else if (body.dataset.screen === 'play') clip.play().catch(() => {});
+});
+
+// เบราว์เซอร์ใน LINE เปิดกล้องไม่ได้ทุกเครื่อง ให้เปิดเบราว์เซอร์หลักแทน
+if (/\bLine\//i.test(navigator.userAgent) && !/openExternalBrowser/.test(location.search))
+  location.replace(location.pathname + '?openExternalBrowser=1');
+// โหลดระบบจดจำล่วงหน้า กดปุ่มแล้วจะเริ่มได้เร็ว
+addEventListener('load', () => setTimeout(() => { libReady().catch(() => {}); loadTargets().catch(() => {}); }, 400));

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Doi Guardians AR | ส่องการ์ดผู้พิทักษ์ดอย</title>
+<meta name="description" content="ส่องการ์ดบอร์ดเกม The Doi Guardians ให้ตัวละครเคลื่อนไหวผ่านกล้องมือถือ">
+<meta name="theme-color" content="#0c3326">
+<link rel="icon" href="media/04s.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="home">
+<main id="home">
+  <img class="cover" src="cover.jpg" alt="">
+  <div class="panel">
+    <h1>ส่องการ์ด The Doi Guardians</h1>
+    <p>เปิดกล้องแล้วส่องการ์ดตัวละคร ผู้พิทักษ์จะออกมาทำภารกิจให้ดู</p>
+    <button id="start" class="primary" type="button">เปิดกล้องส่องการ์ด</button>
+    <button id="openList" class="secondary" type="button">ดูตัวละครทั้ง 22 ตัว</button>
+  </div>
+</main>
+
+<section id="scan" aria-label="ส่องการ์ด">
+  <video id="camera" playsinline muted autoplay></video>
+  <div id="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <p id="hint" role="status">กำลังเปิดกล้อง…</p>
+</section>
+
+<section id="list" aria-label="ตัวละครทั้งหมด">
+  <header><h2>ตัวละครทั้งหมด</h2><p>แตะการ์ดเพื่อดูคลิป โดยไม่ต้องใช้กล้อง</p></header>
+  <h3>ผู้พิทักษ์หลัก</h3><div class="grid" id="gridMain"></div>
+  <h3>ผู้พิทักษ์ผู้ช่วย</h3><div class="grid" id="gridHelp"></div>
+</section>
+
+<video id="clip" playsinline webkit-playsinline loop preload="auto"></video>
+
+<div id="bar">
+  <button id="back" type="button">กลับ</button>
+  <button id="sound" type="button" aria-pressed="true">เสียง: เปิด</button>
+</div>
+<div id="info" aria-live="polite">
+  <div><strong id="name"></strong><span id="role"></span></div>
+  <button id="full" type="button">ดูเต็มจอ</button>
+</div>
+
+<section id="problem" role="alertdialog" aria-labelledby="pTitle">
+  <h2 id="pTitle"></h2><p id="pText"></p>
+  <button id="retry" class="primary" type="button">ลองอีกครั้ง</button>
+  <button id="pList" class="secondary" type="button">ดูตัวละครโดยไม่ใช้กล้อง</button>
+</section>
+<noscript>กรุณาเปิดใช้ JavaScript เพื่อส่องการ์ด</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
