@@ -158,6 +158,7 @@ $('start').onclick = $('retry').onclick = () => {
   startCamera();
 };
 $('openList').onclick = $('pList').onclick = () => { screen('list'); scrollTo(0, 0); };
+$('openManual').onclick = () => { screen('manual'); scrollTo(0, 0); };
 $('sound').onclick = () => setSound(clip.muted);
 function openPlayer(i, from) {
   returnTo = from;
@@ -172,7 +173,7 @@ $('back').onclick = () => {
     clip.pause();
     lost();
     screen(returnTo);
-  } else { stopCamera(); clip.pause(); screen('home'); }
+  } else { stopCamera(); clip.pause(); screen('home'); scrollTo(0, 0); }
 };
 
 CARDS.forEach(([name], i) => {

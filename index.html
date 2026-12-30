@@ -16,7 +16,10 @@
     <h1>ส่องการ์ด The Doi Guardians</h1>
     <p>เปิดกล้องแล้วส่องการ์ดตัวละคร ผู้พิทักษ์จะออกมาทำภารกิจให้ดู</p>
     <button id="start" class="primary" type="button">เปิดกล้องส่องการ์ด</button>
-    <button id="openList" class="secondary" type="button">ดูตัวละครทั้ง 22 ตัว</button>
+    <div class="pair">
+      <button id="openList" class="secondary" type="button">ตัวละคร 22 ตัว</button>
+      <button id="openManual" class="secondary" type="button">คู่มือการเล่น</button>
+    </div>
   </div>
 </main>
 
@@ -30,6 +33,25 @@
   <header><h2>ตัวละครทั้งหมด</h2><p>แตะการ์ดเพื่อดูคลิป โดยไม่ต้องใช้กล้อง</p></header>
   <h3>ผู้พิทักษ์หลัก</h3><div class="grid" id="gridMain"></div>
   <h3>ผู้พิทักษ์ผู้ช่วย</h3><div class="grid" id="gridHelp"></div>
+</section>
+
+<section id="manual" aria-label="คู่มือการเล่น">
+  <header><h2>คู่มือการเล่น</h2><p>ถ่างนิ้วบนภาพเพื่อขยายตัวหนังสือ</p></header>
+  <nav aria-label="หัวข้อในคู่มือ"><a href="#m2">ผู้พิทักษ์ทั้ง 5</a><a href="#m3">การ์ดบทบาทเสริม</a><a href="#m4">อุปกรณ์ในกล่อง</a><a href="#m5">เตรียมเริ่มเกม</a><a href="#m6">หนึ่งเทิร์น</a><a href="#m7">การ์ด 4 ประเภท</a><a href="#m8">ชนะหรือแพ้</a></nav>
+  <img id="m1" src="manual/1.webp" width="1080" height="2024" loading="lazy" alt="ปกคู่มือ The Doi Guardians ผู้พิทักษ์ดอยเพื่อเชียงดาว สำหรับผู้เล่น 1–5 คน เล่นแบบร่วมมือ">
+  <img id="m2" src="manual/2.webp" width="1080" height="2024" loading="lazy" alt="รู้จักผู้พิทักษ์ทั้ง 5: แชมป์ ดับไฟป่า เฟิร์น ทำความสะอาดอากาศ ภูผา ปลูกป่า น้ำใส พลังงานสะอาด ใบบัว เกษตรยั่งยืน">
+  <img id="m3" src="manual/3.webp" width="1080" height="2024" loading="lazy" alt="การ์ดบทบาทเสริม 17 ใบ เลือก 1 ใบตอนเริ่ม ใช้ได้ 1 ครั้งต่อรอบ และไม่เพิ่มตัวหมากบนกระดาน">
+  <img id="m4" src="manual/4.webp" width="1080" height="2024" loading="lazy" alt="อุปกรณ์ภายในกล่อง: กระดานเกม 1 แผ่น ตัวละครหลัก 5 ตัว การ์ดบทบาท 17 ใบ ภารกิจ 20 ใบ เหตุการณ์วิกฤต 20 ใบ ความรู้ 30 ใบ อุปกรณ์ 20 ใบ ตัวนับ ลูกเต๋า 1 ลูก และโทเคน">
+  <img id="m5" src="manual/5.webp" width="1080" height="2024" loading="lazy" alt="การเตรียมเริ่มเกม 4 ขั้นตอน: เลือกตัวละคร ตั้งค่ากระดาน จัดกองการ์ด และเปิดภารกิจ">
+  <img id="m6" src="manual/6.webp" width="1080" height="2024" loading="lazy" alt="หนึ่งเทิร์นเล่นอย่างไร 4 ขั้นตอน: ทอยลูกเต๋าและเดิน ทำตามสัญลักษณ์ ร่วมมือกัน และทำภารกิจ">
+  <img id="m7" src="manual/7.webp" width="1080" height="2024" loading="lazy" alt="รู้จักการ์ดทั้ง 4 ประเภท: ภารกิจ อุปกรณ์ เหตุการณ์วิกฤต และความรู้">
+  <img id="m8" src="manual/8.webp" width="1080" height="2024" loading="lazy" alt="ชนะร่วมกันเมื่อทำภารกิจหลักครบทุกหมวดและพาทีมไปถึงเป้าหมายบนดอย แพ้ร่วมกันเมื่อค่าคาร์บอนหรือระดับไฟป่าถึงจุดสูงสุด">
+  <img id="m9" src="manual/9.webp" width="1080" height="2024" loading="lazy" alt="รวมพลังผู้พิทักษ์ พลังของทุกคนเพื่อเชียงดาวที่ยั่งยืน">
+  <footer>
+    <p><strong>โครงการการพัฒนาชุดสื่อและแนวคิดคาแรคเตอร์ดีไซน์เพื่อส่งเสริมการเรียนรู้การลดคาร์บอนสำหรับเยาวชนในชุมชนเชียงดาว</strong></p>
+    <p>โครงการตามยุทธศาสตร์มหาวิทยาลัยราชภัฏเพื่อการพัฒนาท้องถิ่น ประจำปีงบประมาณ พ.ศ. 2569</p>
+    <p>มหาวิทยาลัยราชภัฏเชียงใหม่</p>
+  </footer>
 </section>
 
 <video id="clip" playsinline webkit-playsinline loop preload="auto"></video>
