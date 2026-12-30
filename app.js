@@ -159,6 +159,16 @@ $('start').onclick = $('retry').onclick = () => {
 };
 $('openList').onclick = $('pList').onclick = () => { screen('list'); scrollTo(0, 0); };
 $('openManual').onclick = () => { screen('manual'); scrollTo(0, 0); };
+$('openVideos').onclick = () => { screen('videos'); scrollTo(0, 0); };
+const films = [...document.querySelectorAll('#videos video')];
+const pauseFilms = except => films.forEach(v => { if (v !== except) v.pause(); });
+films.forEach(v => v.addEventListener('play', () => pauseFilms(v)));
+document.querySelectorAll('.film button').forEach(b => b.onclick = () => {
+  const v = b.previousElementSibling;
+  b.parentElement.classList.add('on');
+  v.controls = true;
+  v.play().catch(() => {});
+});
 $('sound').onclick = () => setSound(clip.muted);
 function openPlayer(i, from) {
   returnTo = from;
@@ -173,7 +183,7 @@ $('back').onclick = () => {
     clip.pause();
     lost();
     screen(returnTo);
-  } else { stopCamera(); clip.pause(); screen('home'); scrollTo(0, 0); }
+  } else { stopCamera(); clip.pause(); pauseFilms(); screen('home'); scrollTo(0, 0); }
 };
 
 CARDS.forEach(([name], i) => {

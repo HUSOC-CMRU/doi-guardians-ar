@@ -16,9 +16,10 @@
     <h1>ส่องการ์ด The Doi Guardians</h1>
     <p>เปิดกล้องแล้วส่องการ์ดตัวละคร ผู้พิทักษ์จะออกมาทำภารกิจให้ดู</p>
     <button id="start" class="primary" type="button">เปิดกล้องส่องการ์ด</button>
-    <div class="pair">
-      <button id="openList" class="secondary" type="button">ตัวละคร 22 ตัว</button>
-      <button id="openManual" class="secondary" type="button">คู่มือการเล่น</button>
+    <div class="more">
+      <button id="openList" class="secondary" type="button">ตัวละคร</button>
+      <button id="openManual" class="secondary" type="button">คู่มือ</button>
+      <button id="openVideos" class="secondary" type="button">วิดีโอ</button>
     </div>
   </div>
 </main>
@@ -52,6 +53,22 @@
     <p>โครงการตามยุทธศาสตร์มหาวิทยาลัยราชภัฏเพื่อการพัฒนาท้องถิ่น ประจำปีงบประมาณ พ.ศ. 2569</p>
     <p>มหาวิทยาลัยราชภัฏเชียงใหม่</p>
   </footer>
+</section>
+
+<section id="videos" aria-label="วิดีโอโครงการ">
+  <header><h2>วิดีโอโครงการ</h2><p>แตะที่ภาพเพื่อเล่น</p></header>
+  <article>
+    <div class="film"><video src="video/1.mp4" poster="video/1.jpg" playsinline preload="none" aria-label="เยาวชนสร้างความเข้าใจ"></video><button type="button" aria-label="เล่นวิดีโอ เยาวชนสร้างความเข้าใจ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div>
+    <h3>เยาวชนสร้างความเข้าใจ</h3><p>เรียนรู้เรื่องไฟป่า การจัดการขยะ และการทำแนวกันไฟ ณ ศูนย์ขยะวิทยาชุมชน (2.02 นาที)</p>
+  </article>
+  <article>
+    <div class="film"><video src="video/2.mp4" poster="video/2.jpg" playsinline preload="none" aria-label="การออกแบบคาแรคเตอร์ผู้พิทักษ์เชียงดาว"></video><button type="button" aria-label="เล่นวิดีโอ การออกแบบคาแรคเตอร์ผู้พิทักษ์เชียงดาว"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div>
+    <h3>การออกแบบคาแรคเตอร์ผู้พิทักษ์เชียงดาว</h3><p>เยาวชนฝึกร่างตัวละครและนำเสนอผลงานของตนเอง (2.00 นาที)</p>
+  </article>
+  <article>
+    <div class="film"><video src="video/3.mp4" poster="video/3.jpg" playsinline preload="none" aria-label="บอร์ดเกม The Doi Guardians"></video><button type="button" aria-label="เล่นวิดีโอ บอร์ดเกม The Doi Guardians"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div>
+    <h3>บอร์ดเกม The Doi Guardians</h3><p>แอนิเมชันแนะนำผู้พิทักษ์ การ์ด และกระดานเกม (2.29 นาที)</p>
+  </article>
 </section>
 
 <video id="clip" playsinline webkit-playsinline loop preload="auto"></video>
