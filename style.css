@@ -104,3 +104,4 @@ body[data-screen=about]{background:#fff;color:#1a1a1a}
 }
 .nb{white-space:nowrap}
 #about .project{font-size:21px;font-weight:700;line-height:1.6}
+#about .owner{margin-top:14px;font-size:18px}
